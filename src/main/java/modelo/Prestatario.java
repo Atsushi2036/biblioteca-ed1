@@ -3,12 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package modelo;
-
+import java.io.Serializable;
 /**
  *
  * @author DELL
  */
-public class Prestatario {
+public class Prestatario implements Comparable,Serializable {
     int codigo;
     String Nombre;
     int ci;
@@ -126,5 +126,11 @@ public class Prestatario {
         año = año << 25;
         año = año >>>25;
         return año;
+    }
+    
+    @Override
+    public int compareTo(Object o){
+        Prestatario P = (Prestatario) o;
+        return ((getcod()<P.getcod())?-1:(getcod()>P.getcod())?1:0);
     }
 }

@@ -4,11 +4,12 @@
  */
 package modelo;
 import negocio.VectorNBits;
+import java.io.Serializable;
 /**
  *
  * @author DELL
  */
-public class Estudiante {
+public class Estudiante implements Comparable,Serializable{
     int registro;
     int ci;
     String nombre;
@@ -572,5 +573,11 @@ public class Estudiante {
         default:
             return "";
     }
+    }
+    
+    @Override
+    public int compareTo(Object o){
+        Estudiante E = (Estudiante) o;
+        return ((getRegistro()<E.getRegistro())?-1:(getRegistro()>E.getRegistro())?1:0);
     }
 }

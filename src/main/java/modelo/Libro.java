@@ -4,11 +4,12 @@
  */
 package modelo;
 import negocio.VectorNBits;
+import java.io.Serializable;
 /**
  *
  * @author DELL
  */
-public class Libro {
+public class Libro implements Comparable,Serializable {
     int codigo;
     String titulo;
     String autor;
@@ -131,4 +132,10 @@ public class Libro {
         return this.editorial;
     }
     //estado,editorial
+    
+    @Override
+    public int compareTo(Object o){
+        Libro A=(Libro) o;
+        return ((getCodigo()<A.getCodigo())?-1:(getCodigo()>A.getCodigo())?1:0);
+    }
 }
