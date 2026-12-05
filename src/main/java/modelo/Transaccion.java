@@ -4,11 +4,12 @@
  */
 package modelo;
 import modelo.*;
+import java.io.Serializable;
 /**
  *
  * @author DELL
  */
-public class Transaccion {
+public class Transaccion implements Comparable,Serializable{
     int id;
     int codlibro;
     int registroest;
@@ -192,5 +193,11 @@ public class Transaccion {
         int mask = (int) Math.pow(2,6)-1;
         dato = dato & mask;
         return dato;
+    }
+    
+    @Override
+    public int compareTo(Object o){
+        Transaccion T = (Transaccion) o;
+        return ((getId()<T.getId())?-1:(getId()>T.getId())?1:0);
     }
 }
