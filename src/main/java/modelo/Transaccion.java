@@ -150,9 +150,47 @@ public class Transaccion {
     }
     
     public int getMesP(){
-        int dato = (int) Math.pow(2,4)
+        int dato = this.fechaprestamo;
+        int mask = (int) Math.pow(2,4)-1;
+        dato = dato >> 1;
+        dato = dato & mask;
+        return dato;
     }
     public int getDiaD(){
         return this.fechadevolucion>>5;  
+    }
+    
+    public int getMesD(){
+        int dato = this.fechadevolucion;
+        int mask = (int) Math.pow(2,4)-1;
+        dato = dato >> 1;
+        dato = dato & mask;
+        return dato;
+    }
+    
+    public int getAño(){
+        int dato = this.fechadevolucion;
+        int mask = (int) Math.pow(2,1)-1;
+        dato = dato & mask;
+        return dato;
+    }
+    
+    public String getObservacion(){
+        return this.observacion;
+    }
+    
+    public int getHora(){
+        int dato = this.horaprestamo;
+        int mask = (int) Math.pow(2,5)-1;
+        dato = dato >> 6;
+        dato = dato & mask;
+        return dato;
+    }
+    
+    public int getMing(){
+        int dato = this.horaprestamo;
+        int mask = (int) Math.pow(2,6)-1;
+        dato = dato & mask;
+        return dato;
     }
 }
