@@ -18,9 +18,9 @@ public class Transaccion {
     String observacion;
     int horaprestamo;
     
-    public Transaccion(Estudiante E,Libro L, Prestatario P,int dia,int mes,int año,int diad,int mesd,String obs,int hora,int min){
+    public Transaccion(Estudiante E,Libro L, Prestatario P,int id,int dia,int mes,int año,int diad,int mesd,String obs,int hora,int min){
         if ((año > 25)&&(año<28)){
-            this.id = 0;
+            this.id = id;
             this.codlibro = L.codigo;
             this.registroest = E.registro;
             this.codpresta = P.codigo;
@@ -49,5 +49,110 @@ public class Transaccion {
             mask = mask | min;
             this.horaprestamo = mask;
         }
+    }
+    
+    public void setId(int id){
+        this.id = id;
+    }
+    
+    public void setCodLibro(Libro L){
+        this.codlibro = L.codigo;
+    }
+    
+    public void setRegistroEst(Estudiante E){
+        this.registroest = E.registro;
+    }
+    
+    public void setCodPrestatario(Prestatario P){
+        this.codpresta = P.codigo;
+    }
+    //setters Fecha Prestamo
+    public void setDiaP(int dia){
+        int borrar = (int) Math.pow(2,5)-1;
+        borrar = borrar << 5;
+        borrar = ~borrar;
+        this.fechaprestamo = this.fechaprestamo & borrar;
+        int mask = dia;
+        mask = mask << 5;
+        this.fechaprestamo = this.fechaprestamo | mask;
+    }
+    
+    public void setMesP(int mes){
+        int borrar = (int) Math.pow(2,4)-1;
+        borrar = borrar << 1;
+        borrar = ~borrar;
+        this.fechaprestamo = this.fechaprestamo & borrar;
+        int mask = mes;
+        mask = mask << 4;
+        this.fechaprestamo = this.fechaprestamo | mask;
+    }
+    //setters Fecha Devolucion
+    public void setDiaD(int dia){
+        int borrar = (int) Math.pow(2,5)-1;
+        borrar = borrar << 5;
+        borrar = ~borrar;
+        this.fechaprestamo = this.fechaprestamo & borrar;
+        int mask = dia;
+        mask = mask << 5;
+        this.fechaprestamo = this.fechaprestamo | mask;
+    }
+    
+    public void setMesD(int mes){
+        int borrar = (int) Math.pow(2,4)-1;
+        borrar = borrar << 1;
+        borrar = ~borrar;
+        this.fechaprestamo = this.fechaprestamo & borrar;
+        int mask = mes;
+        mask = mask << 4;
+        this.fechaprestamo = this.fechaprestamo | mask;
+    }
+    public void setObs(String obs){
+        this.observacion = obs;
+    }
+    
+    public void setHora(int hora){
+        int borrar = (int) Math.pow(2,5)-1;
+        borrar = borrar << 6;
+        borrar = ~borrar;
+        this.horaprestamo = this.horaprestamo & borrar;
+        int mask = hora;
+        mask = mask << 6;
+        this.horaprestamo = this.horaprestamo | mask;
+    }
+    
+    public void setMin(int min){
+        int borrar = (int) Math.pow(2,6)-1;
+        borrar = ~borrar;
+        this.horaprestamo = this.horaprestamo & borrar;
+        int mask = min;
+        this.horaprestamo = this.horaprestamo | mask;
+    }
+    //public void setAño()
+    
+    public int getId(){
+        return this.id;
+    }
+    
+    public int getCodLibro(){
+        return this.codlibro;
+    }
+    
+    public int getRegEst(){
+        return this.registroest;
+    }
+    
+    public int getCodPrestatario(){
+        return this.codpresta;
+    }
+    
+    public int getDiaP(){
+        return this.fechaprestamo>>5;  
+    }
+    
+    public int getMesP(){
+        int dato = (int) Math.pow(2,4)
+    }
+    public int getDiaD(){
+        return this.fechadevolucion>>5;  
     }
 }
