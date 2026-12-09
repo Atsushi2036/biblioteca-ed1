@@ -15,7 +15,7 @@ import negocio.ListaG;
  *
  * @author atsus
  */
-public class ArchivoLista<T extends Comparable & Serializable>{
+public class ArchivoLista<T extends Comparable<? super T> & Serializable>{
     private final File archivo;
     
     public ArchivoLista(String rutaArchivo){

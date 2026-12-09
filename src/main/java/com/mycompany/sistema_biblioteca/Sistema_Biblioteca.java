@@ -4,6 +4,8 @@
 
 package com.mycompany.sistema_biblioteca;
 
+import presentacion.form_biblio;
+
 /**
  *
  * @author DELL
@@ -11,6 +13,6 @@ package com.mycompany.sistema_biblioteca;
 public class Sistema_Biblioteca {
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        form_biblio.main(args);
     }
 }

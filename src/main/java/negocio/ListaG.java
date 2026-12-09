@@ -4,12 +4,14 @@
  */
 package negocio;
 import java.io.Serializable;
+import java.util.Iterator;
+import java.util.NoSuchElementException;
 /**
  *
  * @author HP Pavilion
  */
-public class ListaG<Tipovar extends Comparable>
-implements Serializable{ NodoGP<Tipovar> L;
+public class ListaG<Tipovar extends Comparable<? super Tipovar>>
+implements Serializable, Iterable<Tipovar>{ NodoGP<Tipovar> L;
 int Cant;
 public ListaG(){
 L=null;
@@ -19,7 +21,7 @@ return Cant;
 }
 public void Insertar(Tipovar Dato){
 if (L==null) { //esta vacia
-NodoGP P=new NodoGP<Tipovar>();
+NodoGP<Tipovar> P=new NodoGP<>();
 P.SetDato(Dato);
 L=P;
 Cant++;
@@ -32,7 +34,7 @@ while
 Ant=Aux;
 Aux=Aux.GetEnlace();
 }
-NodoGP P= new NodoGP<Tipovar>(Dato);
+NodoGP<Tipovar> P = new NodoGP<>(Dato);
 if (Ant==null) {//inserta en el primero
 P.SetEnlace(L);
 L=P;
@@ -50,7 +52,7 @@ public String Mostrar(){
 String S="Vacia !!!";
 if (L!=null) {
 S="";
-NodoGP P=L;
+NodoGP<Tipovar> P=L;
 while (P!=null) {
 if (P.GetEnlace()==null) S=S+P.GetDato();
 else S=S+P.GetDato()+"->";
@@ -123,6 +125,25 @@ Cant--; }
 else{ Ant.SetEnlace(Aux.GetEnlace());
 Cant--;
 } } }
+public Iterator<Tipovar> iterator() {
+    return new Iterator<>() {
+        private NodoGP<Tipovar> actual = L;
+
+        @Override
+        public boolean hasNext() { return actual != null; }
+
+        @Override
+        public Tipovar next() {
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
+            Tipovar dato = actual.GetDato();
+            actual = actual.GetEnlace();
+            return dato;
+        }
+    };
+}
+
 @Override
 /*public String toString() {
 String S=" ";
@@ -135,12 +156,10 @@ return S;
 
 
 public String toString() {
-    String S = "";
-    NodoGP<Tipovar> Aux = L;
-    while (Aux != null) {
-        S = S + Aux.GetDato().toString() + '\n';
-        Aux = Aux.GetEnlace();
+    StringBuilder texto = new StringBuilder();
+    for (Tipovar dato : this) {
+        texto.append(dato).append('\n');
     }
-    return S;
+    return texto.toString();
 }
 }

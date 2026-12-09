@@ -8,7 +8,9 @@ import java.io.Serializable;
  *
  * @author DELL
  */
-public class Libro implements Comparable,Serializable {
+public class Libro implements Comparable<Libro>, Serializable {
+    private static final long serialVersionUID = 4139287891980731080L;
+
     int codigo;
     String titulo;
     String autor;
@@ -16,22 +18,24 @@ public class Libro implements Comparable,Serializable {
     int año;
     String estado;
     String editorial;
+    private String observacion;
     
     public Libro(int codigo,String tit, String autor, int edicion,int pagi,int tomo,int año,String estado,String editorial){
-        if ((edicion >0 && edicion <=15)&&(pagi >0 && pagi <= 1023)&&(tomo>=0&&tomo<=7)){
-            this.codigo = codigo;
-            this.titulo = tit;
-            this.autor = autor;
-            this.año = año;
-            this.estado = estado;
-            this.editorial = editorial;
-            int mask = edicion;
-            mask = mask << 10;
-            mask = mask | pagi;
-            mask = mask << 3;
-            mask = mask | tomo;
-            vEdiPagTomo = mask;
+        this(codigo, tit, autor, edicion, pagi, tomo, año, estado, editorial, "");
+    }
+
+    public Libro(int codigo,String tit, String autor, int edicion,int pagi,int tomo,int año,String estado,String editorial,String observacion){
+        setEditorial(editorial);
+        setObservacion(observacion);
+        if (edicion < 1 || edicion > 15 || pagi < 1 || pagi > 1023 || tomo < 0 || tomo > 7) {
+            throw new IllegalArgumentException("Edición: 1 a 15. Páginas: 1 a 1023. Tomo: 0 a 7.");
         }
+        this.codigo = codigo;
+        this.titulo = tit;
+        this.autor = autor;
+        this.año = año;
+        this.estado = estado;
+        vEdiPagTomo = (edicion << 13) | (pagi << 3) | tomo;
     }
 
     public void setTitulo(String titulo){
@@ -67,7 +71,7 @@ public class Libro implements Comparable,Serializable {
     }
     
     public void setTomo(int tomo){
-        if (tomo > 0 && tomo<= 7){
+        if (tomo >= 0 && tomo<= 7){
             int borrar = (int) Math.pow(2,3) -1;
             borrar = ~borrar;
             this.vEdiPagTomo = this.vEdiPagTomo & borrar;
@@ -85,7 +89,14 @@ public class Libro implements Comparable,Serializable {
     }
     
     public void setEditorial(String edi){
-        this.editorial = edi;
+        if (edi == null || edi.isBlank()) {
+            throw new IllegalArgumentException("La editorial es obligatoria");
+        }
+        this.editorial = edi.strip();
+    }
+
+    public void setObservacion(String observacion) {
+        this.observacion = observacion == null ? "" : observacion.strip();
     }
     
     public int getCodigo(){
@@ -130,12 +141,19 @@ public class Libro implements Comparable,Serializable {
     public String getEditorial(){
         return this.editorial;
     }
+
+    public int getAño() {
+        return año;
+    }
+
+    public String getObservacion() {
+        return observacion == null ? "" : observacion;
+    }
     //estado,editorial
     
     @Override
-    public int compareTo(Object o){
-        Libro A=(Libro) o;
-        return ((getCodigo()<A.getCodigo())?-1:(getCodigo()>A.getCodigo())?1:0);
+    public int compareTo(Libro otro){
+        return Integer.compare(codigo, otro.codigo);
     }
     
  @Override
@@ -146,7 +164,8 @@ public String toString(){
          + ", " + getTomos()
          + ", " + año
          + ", " + estado
-         + ", " + editorial;
+         + ", " + editorial
+         + ", " + getObservacion();
 
 }
 }

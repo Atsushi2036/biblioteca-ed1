@@ -1,214 +1,82 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package modelo;
-import modelo.*;
+
 import java.io.Serializable;
-/**
- *
- * @author DELL
- */
-public class Transaccion implements Comparable,Serializable{
-    int id;
-    int codlibro;
-    int registroest;
-    int codpresta;
-    int fechaprestamo;
-    int fechadevolucion;
-    String observacion;
-    int horaprestamo;
-    
-    public Transaccion(Estudiante E,Libro L, Prestatario P,int id,int dia,int mes,int año,int diad,int mesd,String obs,int hora,int min){
-        if ((año > 25)&&(año<28)){
-            this.id = id;
-            this.codlibro = L.codigo;
-            this.registroest = E.registro;
-            this.codpresta = P.codigo;
-            int mask = dia;
-            int mask1= diad;
-            mask = mask << 4;
-            mask = mask | mes;
-            mask = mask << 1;
-            
-            mask1 = diad;
-            mask1 = mask1 << 4;
-            mask1= mask1 | mesd;
-            mask1 = mask1 << 1;
-            if (año == 26){
-                mask = mask | 0;
-                mask1 = mask1 | 0;
-            } else {
-                mask = mask | 1;
-                mask1 = mask1| 1;
-            }
-            this.fechaprestamo = mask;
-            this.fechadevolucion = mask1;
-            this.observacion = obs;
-            mask = hora;
-            mask = mask << 6;
-            mask = mask | min;
-            this.horaprestamo = mask;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Objects;
+
+public class Transaccion implements Comparable<Transaccion>, Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private final int id;
+    private final int codlibro;
+    private final int registroest;
+    private final int codpresta;
+    private final int fechaprestamo;
+    private final int vencimiento;
+    private final int horaprestamo;
+    private final String observacion;
+    private int fechadevolucion; // 0 mientras el préstamo siga abierto
+
+    public Transaccion(Estudiante estudiante, Libro libro, Prestatario prestatario, int id,
+                       LocalDate prestamo, LocalDate vencimiento, LocalTime hora, String observacion) {
+        if (id < 1 || vencimiento.isBefore(prestamo)) {
+            throw new IllegalArgumentException("El vencimiento no puede ser anterior al préstamo y el ID debe ser positivo.");
         }
-    }
-    
-    public void setId(int id){
         this.id = id;
+        codlibro = libro.getCodigo();
+        registroest = estudiante.getRegistro();
+        codpresta = prestatario.getcod();
+        fechaprestamo = empaquetarFecha(prestamo);
+        this.vencimiento = empaquetarFecha(vencimiento);
+        horaprestamo = (hora.getHour() << 6) | hora.getMinute();
+        this.observacion = Objects.requireNonNullElse(observacion, "").strip();
     }
-    
-    public void setCodLibro(Libro L){
-        this.codlibro = L.codigo;
+
+    public void devolver(LocalDate fecha) {
+        if (estaDevuelto()) {
+            throw new IllegalArgumentException("Este préstamo ya fue devuelto.");
+        }
+        if (fecha.isBefore(getFechaPrestamo())) {
+            throw new IllegalArgumentException("La devolución no puede ser anterior al préstamo.");
+        }
+        fechadevolucion = empaquetarFecha(fecha);
     }
-    
-    public void setRegistroEst(Estudiante E){
-        this.registroest = E.registro;
+
+    // Día: 5 bits. Mes: 4 bits. Año completo en los bits restantes.
+    private static int empaquetarFecha(LocalDate fecha) {
+        if (fecha.getYear() < 1 || fecha.getYear() > 9999) {
+            throw new IllegalArgumentException("El año debe estar entre 1 y 9999.");
+        }
+        return (fecha.getYear() << 9) | (fecha.getMonthValue() << 5) | fecha.getDayOfMonth();
     }
-    
-    public void setCodPrestatario(Prestatario P){
-        this.codpresta = P.codigo;
+
+    private static LocalDate leerFecha(int fecha) {
+        return LocalDate.of(fecha >>> 9, (fecha >>> 5) & 15, fecha & 31);
     }
-    //setters Fecha Prestamo
-    public void setDiaP(int dia){
-        int borrar = (int) Math.pow(2,5)-1;
-        borrar = borrar << 5;
-        borrar = ~borrar;
-        this.fechaprestamo = this.fechaprestamo & borrar;
-        int mask = dia;
-        mask = mask << 5;
-        this.fechaprestamo = this.fechaprestamo | mask;
-    }
-    
-    public void setMesP(int mes){
-        int borrar = (int) Math.pow(2,4)-1;
-        borrar = borrar << 1;
-        borrar = ~borrar;
-        this.fechaprestamo = this.fechaprestamo & borrar;
-        int mask = mes;
-        mask = mask << 1;
-        this.fechaprestamo = this.fechaprestamo | mask;
-    }
-    //setters Fecha Devolucion
-    public void setDiaD(int dia){
-        int borrar = (int) Math.pow(2,5)-1;
-        borrar = borrar << 5;
-        borrar = ~borrar;
-        this.fechaprestamo = this.fechaprestamo & borrar;
-        int mask = dia;
-        mask = mask << 5;
-        this.fechaprestamo = this.fechaprestamo | mask;
-    }
-    
-    public void setMesD(int mes){
-        int borrar = (int) Math.pow(2,4)-1;
-        borrar = borrar << 1;
-        borrar = ~borrar;
-        this.fechaprestamo = this.fechaprestamo & borrar;
-        int mask = mes;
-        mask = mask << 1;
-        this.fechaprestamo = this.fechaprestamo | mask;
-    }
-    public void setObs(String obs){
-        this.observacion = obs;
-    }
-    
-    public void setHora(int hora){
-        int borrar = (int) Math.pow(2,5)-1;
-        borrar = borrar << 6;
-        borrar = ~borrar;
-        this.horaprestamo = this.horaprestamo & borrar;
-        int mask = hora;
-        mask = mask << 6;
-        this.horaprestamo = this.horaprestamo | mask;
-    }
-    
-    public void setMin(int min){
-        int borrar = (int) Math.pow(2,6)-1;
-        borrar = ~borrar;
-        this.horaprestamo = this.horaprestamo & borrar;
-        int mask = min;
-        this.horaprestamo = this.horaprestamo | mask;
-    }
-    //public void setAño()
-    
-    public int getId(){
-        return this.id;
-    }
-    
-    public int getCodLibro(){
-        return this.codlibro;
-    }
-    
-    public int getRegEst(){
-        return this.registroest;
-    }
-    
-    public int getCodPrestatario(){
-        return this.codpresta;
-    }
-    
-    public int getDiaP(){
-        return this.fechaprestamo>>5;  
-    }
-    
-    public int getMesP(){
-        int dato = this.fechaprestamo;
-        int mask = (int) Math.pow(2,4)-1;
-        dato = dato >> 1;
-        dato = dato & mask;
-        return dato;
-    }
-    public int getDiaD(){
-        return this.fechadevolucion>>5;  
-    }
-    
-    public int getMesD(){
-        int dato = this.fechadevolucion;
-        int mask = (int) Math.pow(2,4)-1;
-        dato = dato >> 1;
-        dato = dato & mask;
-        return dato;
-    }
-    
-    public int getAño(){
-        int dato = this.fechadevolucion;
-        int mask = (int) Math.pow(2,1)-1;
-        dato = dato & mask;
-        return dato;
-    }
-    
-    public String getObservacion(){
-        return this.observacion;
-    }
-    
-    public int getHora(){
-        int dato = this.horaprestamo;
-        int mask = (int) Math.pow(2,5)-1;
-        dato = dato >> 6;
-        dato = dato & mask;
-        return dato;
-    }
-    
-    public int getMing(){
-        int dato = this.horaprestamo;
-        int mask = (int) Math.pow(2,6)-1;
-        dato = dato & mask;
-        return dato;
-    }
-    
+
+    public int getId() { return id; }
+    public int getCodLibro() { return codlibro; }
+    public int getRegEst() { return registroest; }
+    public int getCodPrestatario() { return codpresta; }
+    public LocalDate getFechaPrestamo() { return leerFecha(fechaprestamo); }
+    public LocalDate getVencimiento() { return leerFecha(vencimiento); }
+    public LocalDate getFechaDevolucion() { return estaDevuelto() ? leerFecha(fechadevolucion) : null; }
+    public LocalTime getHoraPrestamo() { return LocalTime.of(horaprestamo >>> 6, horaprestamo & 63); }
+    public String getObservacion() { return observacion; }
+    public boolean estaDevuelto() { return fechadevolucion != 0; }
+
     @Override
-    public int compareTo(Object o){
-        Transaccion T = (Transaccion) o;
-        return ((getId()<T.getId())?-1:(getId()>T.getId())?1:0);
+    public int compareTo(Transaccion otra) {
+        return Integer.compare(id, otra.id);
     }
-    
- @Override
-public String toString(){
-    int anio = 2026 + getAño();
-    return id + ", " + codlibro + ", " + registroest
-         + ", " + codpresta
-         + ", " + getDiaP() + "/" + getMesP() + "/" + anio
-         + ", " + getDiaD() + "/" + getMesD() + "/" + anio
-         + ", " + String.format("%02d:%02d", getHora(), getMing())
-         + ", " + observacion;
-}
+
+    @Override
+    public String toString() {
+        String estado = estaDevuelto() ? "devuelto el " + getFechaDevolucion() : "pendiente";
+        return "#" + id + " | Libro " + codlibro + " | Estudiante " + registroest
+                + " | Encargado " + codpresta + " | " + getFechaPrestamo() + " " + getHoraPrestamo()
+                + " | Vence " + getVencimiento() + " | " + estado
+                + (observacion.isEmpty() ? "" : " | " + observacion);
+    }
 }

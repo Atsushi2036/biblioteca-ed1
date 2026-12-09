@@ -4,6 +4,33 @@
  */
 package presentacion;
 
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFileChooser;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import modelo.Estudiante;
+import modelo.Libro;
+import modelo.Prestatario;
+import modelo.Transaccion;
+import negocio.Biblioteca;
+import org.netbeans.lib.awtextra.AbsoluteConstraints;
+import persistencia.ArchivoBiblioteca;
+
 /**
  *
  * @author DELL
@@ -11,6 +38,23 @@ package presentacion;
 public class form_biblio extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(form_biblio.class.getName());
+    private static final Color FONDO_ACCIONES = new Color(204, 255, 255);
+    private Biblioteca biblioteca = new Biblioteca();
+    private Path archivoActual;
+    private boolean cambiosPendientes;
+    private final JComboBox<String> carreras = new JComboBox<>(Estudiante.carrerasDisponibles());
+    private final JComboBox<Opcion> librosDisponibles = new JComboBox<>();
+    private final JComboBox<Opcion> estudiantesPrestamo = new JComboBox<>();
+    private final JComboBox<Opcion> prestatariosPrestamo = new JComboBox<>();
+    private final JComboBox<Opcion> prestamosPendientes = new JComboBox<>();
+    private final JTextField fechaDevolucion = new JTextField(11);
+    private final JButton registrarDevolucion = new JButton("REGISTRAR DEVOLUCIÓN");
+    private final JLabel estadoArchivo = new JLabel();
+
+    private record Opcion(int clave, String texto) {
+        @Override
+        public String toString() { return texto; }
+    }
 
     /**
      * Creates new form form_biblio
@@ -25,6 +69,9 @@ public class form_biblio extends javax.swing.JFrame {
         panelControl.add(panelDevoluciones,  "DEVOLUCIONES");
         panelControl.add(panelReportes,  "REPORTES");
         panelControl.add(panelArchivo,  "ARCHIVO");
+        configurarPantallas();
+        conectarAcciones();
+        actualizarPantallas();
     }
 
     /**
@@ -68,6 +115,8 @@ public class form_biblio extends javax.swing.JFrame {
         jTextField8 = new javax.swing.JTextField();
         jLabel13 = new javax.swing.JLabel();
         jTextField9 = new javax.swing.JTextField();
+        lblEditorial = new javax.swing.JLabel();
+        txtEditorial = new javax.swing.JTextField();
         jButton9 = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTextArea1 = new javax.swing.JTextArea();
@@ -211,31 +260,59 @@ public class form_biblio extends javax.swing.JFrame {
 
         jButton1.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
         jButton1.setText("Libros");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
 
         jButton2.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
         jButton2.setText("Estudiantes");
-        jButton2.addActionListener(this::jButton2ActionPerformed);
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
 
         jButton3.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
         jButton3.setText("Prestatarios");
-        jButton3.addActionListener(this::jButton3ActionPerformed);
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton3ActionPerformed(evt);
+            }
+        });
 
         jButton4.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
         jButton4.setText("Prestamos");
-        jButton4.addActionListener(this::jButton4ActionPerformed);
+        jButton4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton4ActionPerformed(evt);
+            }
+        });
 
         jButton5.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
         jButton5.setText("Devoluciones");
-        jButton5.addActionListener(this::jButton5ActionPerformed);
+        jButton5.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton5ActionPerformed(evt);
+            }
+        });
 
         jButton6.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
         jButton6.setText("Reportes");
-        jButton6.addActionListener(this::jButton6ActionPerformed);
+        jButton6.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton6ActionPerformed(evt);
+            }
+        });
 
         jButton20.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
         jButton20.setText("Archivo");
-        jButton20.addActionListener(this::jButton20ActionPerformed);
+        jButton20.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton20ActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -286,7 +363,11 @@ public class form_biblio extends javax.swing.JFrame {
         jLabel5.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jLabel5.setText("Codigo");
 
-        jTextField1.addActionListener(this::jTextField1ActionPerformed);
+        jTextField1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField1ActionPerformed(evt);
+            }
+        });
 
         jLabel6.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jLabel6.setText("Titulo");
@@ -310,7 +391,10 @@ public class form_biblio extends javax.swing.JFrame {
         jLabel12.setText("Estado");
 
         jLabel13.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
-        jLabel13.setText("Observacion");
+        jLabel13.setText("Observación (opcional)");
+
+        lblEditorial.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        lblEditorial.setText("Editorial");
 
         jButton9.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
         jButton9.setText("AÑADIR");
@@ -334,8 +418,12 @@ public class form_biblio extends javax.swing.JFrame {
                                     .addComponent(jLabel12))
                                 .addGap(33, 33, 33)
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(lblEditorial)
+                                    .addComponent(txtEditorial, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(18, 18, 18)
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel13)
-                                    .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, 355, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                    .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, 205, javax.swing.GroupLayout.PREFERRED_SIZE)))
                             .addGroup(jPanel3Layout.createSequentialGroup()
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel5)
@@ -390,11 +478,13 @@ public class form_biblio extends javax.swing.JFrame {
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel11)
                     .addComponent(jLabel12)
+                    .addComponent(lblEditorial)
                     .addComponent(jLabel13))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtEditorial, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(37, Short.MAX_VALUE))
         );
@@ -440,7 +530,11 @@ public class form_biblio extends javax.swing.JFrame {
         jLabel14.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jLabel14.setText("Registro");
 
-        jTextField12.addActionListener(this::jTextField12ActionPerformed);
+        jTextField12.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField12ActionPerformed(evt);
+            }
+        });
 
         jLabel15.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jLabel15.setText("Nombre");
@@ -463,7 +557,11 @@ public class form_biblio extends javax.swing.JFrame {
         jLabel21.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jLabel21.setText("Facultad");
 
-        jTextField18.addActionListener(this::jTextField18ActionPerformed);
+        jTextField18.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField18ActionPerformed(evt);
+            }
+        });
 
         jLabel22.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jLabel22.setText("Sexo");
@@ -620,7 +718,11 @@ public class form_biblio extends javax.swing.JFrame {
         jLabel26.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jLabel26.setText("Codigo");
 
-        jTextField23.addActionListener(this::jTextField23ActionPerformed);
+        jTextField23.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField23ActionPerformed(evt);
+            }
+        });
 
         jLabel27.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jLabel27.setText("Nombre");
@@ -628,7 +730,11 @@ public class form_biblio extends javax.swing.JFrame {
         jLabel28.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jLabel28.setText("CI");
 
-        jTextField25.addActionListener(this::jTextField25ActionPerformed);
+        jTextField25.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField25ActionPerformed(evt);
+            }
+        });
 
         jLabel29.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jLabel29.setText("Fecha de nacimiento");
@@ -712,9 +818,9 @@ public class form_biblio extends javax.swing.JFrame {
                     .addComponent(jLabel27)
                     .addComponent(jLabel28)
                     .addComponent(jLabel30)
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jLabel31)
-                        .addComponent(jLabel32)))
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jLabel31, javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addComponent(jLabel32, javax.swing.GroupLayout.Alignment.TRAILING)))
                 .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel5Layout.createSequentialGroup()
                         .addGap(18, 18, 18)
@@ -772,7 +878,11 @@ public class form_biblio extends javax.swing.JFrame {
         jPanel6.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.addActionListener(this::jComboBox1ActionPerformed);
+        jComboBox1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jComboBox1ActionPerformed(evt);
+            }
+        });
         jPanel6.add(jComboBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(21, 71, 245, -1));
 
         jLabel36.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
@@ -917,7 +1027,11 @@ public class form_biblio extends javax.swing.JFrame {
 
         jButton22.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jButton22.setText("RECUPERAR ARCHIVO");
-        jButton22.addActionListener(this::jButton22ActionPerformed);
+        jButton22.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton22ActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
         jPanel7.setLayout(jPanel7Layout);
@@ -1045,8 +1159,482 @@ public class form_biblio extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton20ActionPerformed
 
     private void jButton22ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton22ActionPerformed
-        // TODO add your handling code here:
+        guardarArchivo();
     }//GEN-LAST:event_jButton22ActionPerformed
+
+    private void configurarPantallas() {
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent evento) {
+                if (confirmarSalida()) {
+                    dispose();
+                }
+            }
+        });
+        for (JTextArea listado : new JTextArea[]{jTextArea1, jTextArea2, jTextArea3, jTextArea4,
+                jTextArea5, jTextArea6, jTextArea7, jTextArea8}) {
+            listado.setEditable(false);
+        }
+        jTextField10.setToolTipText("Código del libro");
+        jTextField22.setToolTipText("Registro del estudiante");
+        jTextField31.setToolTipText("Código del prestatario");
+        configurarCarreras();
+        configurarPrestamos();
+        configurarDevoluciones();
+        configurarArchivo();
+        jLabel50.setText("Historial de libros prestados");
+        jLabel51.setText("Estudiantes que recibieron préstamos");
+        jLabel52.setText("Prestatarios y libros que prestaron");
+    }
+
+    private void configurarCarreras() {
+        jPanel4.removeAll();
+        jPanel4.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+        jPanel4.add(jButton11, new AbsoluteConstraints(14, 10, -1, -1));
+        campoEstudiante(jLabel4, jTextField11, 14, 50, 90);
+        campoEstudiante(jLabel14, jTextField12, 120, 50, 90);
+        campoEstudiante(jLabel15, jTextField13, 226, 50, 275);
+        campoEstudiante(jLabel17, jTextField14, 525, 50, 80);
+        campoEstudiante(jLabel18, jTextField15, 623, 50, 80);
+        campoEstudiante(jLabel19, jTextField16, 721, 50, 100);
+        campoEstudiante(jLabel20, carreras, 14, 106, 300);
+        campoEstudiante(jLabel21, jTextField18, 335, 106, 486);
+        campoEstudiante(jLabel22, jTextField19, 14, 162, 90);
+        campoEstudiante(jLabel23, jTextField20, 120, 162, 125);
+        campoEstudiante(jLabel24, jTextField21, 261, 162, 560);
+        jLabel17.setText("Día de nacimiento");
+        jLabel17.setFont(jLabel17.getFont().deriveFont(14f));
+        jTextField18.setEditable(false);
+        carreras.setSelectedIndex(-1);
+        carreras.addActionListener(e -> {
+            String carrera = (String) carreras.getSelectedItem();
+            String facultad = carrera == null ? "" : Estudiante.facultadDe(carrera);
+            jTextField18.setText(facultad);
+            jTextField18.setCaretPosition(0);
+            jTextField18.setToolTipText(facultad);
+        });
+    }
+
+    private void campoEstudiante(JLabel etiqueta, java.awt.Component campo, int x, int y, int ancho) {
+        jPanel4.add(etiqueta, new AbsoluteConstraints(x, y, -1, -1));
+        jPanel4.add(campo, new AbsoluteConstraints(x, y + 24, ancho, -1));
+    }
+
+    private void configurarPrestamos() {
+        jPanel6.remove(jComboBox1);
+        jPanel6.remove(jComboBox2);
+        jPanel6.remove(jComboBox3);
+        jPanel6.add(librosDisponibles, new AbsoluteConstraints(21, 71, 245, -1));
+        jPanel6.add(estudiantesPrestamo, new AbsoluteConstraints(284, 71, 245, -1));
+        jPanel6.add(prestatariosPrestamo, new AbsoluteConstraints(541, 71, 245, -1));
+        jButton19.setText("REGISTRAR PRÉSTAMO");
+        jLabel39.setText("Fecha de préstamo");
+        jLabel40.setText("AAAA-MM-DD");
+        jLabel41.setVisible(false);
+        jTextField33.setVisible(false);
+        jPanel6.add(jTextField32, new AbsoluteConstraints(30, 170, 170, -1));
+        jTextField32.setText(LocalDate.now().toString());
+        jLabel42.setText("Fecha de vencimiento");
+        jLabel46.setText("Hora (HH:mm)");
+        jLabel46.setFont(jLabel46.getFont().deriveFont(14f));
+        jTextField37.setText(LocalTime.now().withSecond(0).withNano(0).toString());
+    }
+
+    private void configurarDevoluciones() {
+        JPanel campos = new JPanel(new org.netbeans.lib.awtextra.AbsoluteLayout());
+        campos.setBackground(FONDO_ACCIONES);
+        JLabel prestamo = new JLabel("Préstamo pendiente");
+        prestamo.setFont(jLabel42.getFont());
+        JLabel fecha = new JLabel("Fecha real (AAAA-MM-DD)");
+        fecha.setFont(jLabel42.getFont());
+        registrarDevolucion.setFont(jButton19.getFont());
+        registrarDevolucion.setBackground(jButton19.getBackground());
+        fechaDevolucion.setText(LocalDate.now().toString());
+        campos.add(registrarDevolucion, new AbsoluteConstraints(15, 10, -1, -1));
+        campos.add(prestamo, new AbsoluteConstraints(20, 49, -1, -1));
+        campos.add(prestamosPendientes, new AbsoluteConstraints(20, 75, 515, -1));
+        campos.add(fecha, new AbsoluteConstraints(560, 49, -1, -1));
+        campos.add(fechaDevolucion, new AbsoluteConstraints(560, 75, 165, -1));
+        panelDevoluciones.add(campos, new AbsoluteConstraints(0, 60, 880, 130));
+        panelDevoluciones.add(jScrollPane5, new AbsoluteConstraints(0, 215, 880, 265));
+    }
+
+    private void configurarArchivo() {
+        jPanel7.setLayout(new FlowLayout(FlowLayout.LEFT, 22, 22));
+        JButton nuevo = new JButton("NUEVO");
+        nuevo.setFont(jButton21.getFont());
+        nuevo.addActionListener(e -> nuevoArchivo());
+        jPanel7.add(nuevo, 0);
+        jButton21.setText("ABRIR");
+        jButton22.setText("GUARDAR");
+        jPanel7.add(estadoArchivo);
+    }
+
+    private void conectarAcciones() {
+        jButton9.addActionListener(e -> cambiar(() -> biblioteca.añadirLibro(leerLibro())));
+        jButton7.addActionListener(e -> ejecutar(this::mostrarLibro));
+        jTextField10.addActionListener(e -> ejecutar(this::mostrarLibro));
+        jButton8.addActionListener(e -> cambiar(() -> {
+            Libro libro = leerLibro();
+            comprobarClave(jTextField10, libro.getCodigo(), "código");
+            biblioteca.modificarLibro(libro);
+        }));
+        jButton10.addActionListener(e -> eliminar(jTextField10, "libro", biblioteca::eliminarLibro));
+
+        jButton11.addActionListener(e -> cambiar(() -> biblioteca.añadirEstudiante(leerEstudiante())));
+        jButton12.addActionListener(e -> ejecutar(this::mostrarEstudiante));
+        jTextField22.addActionListener(e -> ejecutar(this::mostrarEstudiante));
+        jButton13.addActionListener(e -> cambiar(() -> {
+            Estudiante estudiante = leerEstudiante();
+            comprobarClave(jTextField22, estudiante.getRegistro(), "registro");
+            biblioteca.modificarEstudiante(estudiante);
+        }));
+        jButton14.addActionListener(e -> eliminar(jTextField22, "estudiante", biblioteca::eliminarEstudiante));
+
+        jButton15.addActionListener(e -> cambiar(() -> biblioteca.añadirPrestatario(leerPrestatario())));
+        jButton16.addActionListener(e -> ejecutar(this::mostrarPrestatario));
+        jTextField31.addActionListener(e -> ejecutar(this::mostrarPrestatario));
+        jButton17.addActionListener(e -> cambiar(() -> {
+            Prestatario prestatario = leerPrestatario();
+            comprobarClave(jTextField31, prestatario.getcod(), "código");
+            biblioteca.modificarPrestatario(prestatario);
+        }));
+        jButton18.addActionListener(e -> eliminar(jTextField31, "prestatario", biblioteca::eliminarPrestatario));
+        jButton19.addActionListener(e -> cambiar(this::registrarPrestamo));
+        registrarDevolucion.addActionListener(e -> cambiar(() -> biblioteca.devolver(
+                seleccion(prestamosPendientes, "un préstamo pendiente"), fechaISO(fechaDevolucion))));
+        jButton21.addActionListener(e -> abrirArchivo());
+    }
+
+    private Libro leerLibro() {
+        return new Libro(positivo(jTextField1, "Código"), requerido(jTextField2, "Título"),
+                requerido(jTextField3, "Autor"), positivo(jTextField4, "Edición"), positivo(jTextField5, "Páginas"),
+                entero(jTextField6, "Tomo"), positivo(jTextField7, "Año"), requerido(jTextField8, "Estado"),
+                requerido(txtEditorial, "Editorial"), jTextField9.getText());
+    }
+
+    private void mostrarLibro() {
+        Libro libro = biblioteca.buscarLibro(positivo(jTextField10, "Código de búsqueda"));
+        escribir(jTextField1, libro.getCodigo());
+        escribir(jTextField2, libro.getTitulo());
+        escribir(jTextField3, libro.getAutor());
+        escribir(jTextField4, libro.getEdiciones());
+        escribir(jTextField5, libro.getPaginas());
+        escribir(jTextField6, libro.getTomos());
+        escribir(jTextField7, libro.getAño());
+        escribir(jTextField8, libro.getEstado());
+        escribir(txtEditorial, libro.getEditorial());
+        escribir(jTextField9, libro.getObservacion());
+    }
+
+    private Estudiante leerEstudiante() {
+        LocalDate nacimiento = nacimiento(jTextField14, jTextField15, jTextField16);
+        return new Estudiante(positivo(jTextField12, "Registro"), positivo(jTextField11, "CI"),
+                requerido(jTextField13, "Nombre"), nacimiento.getDayOfMonth(), nacimiento.getMonthValue(),
+                nacimiento.getYear(), (String) carreras.getSelectedItem(), sexo(jTextField19),
+                positivo(jTextField20, "Teléfono"), requerido(jTextField21, "Dirección"));
+    }
+
+    private void mostrarEstudiante() {
+        Estudiante estudiante = biblioteca.buscarEstudiante(positivo(jTextField22, "Registro de búsqueda"));
+        escribir(jTextField11, estudiante.getCi());
+        escribir(jTextField12, estudiante.getRegistro());
+        escribir(jTextField13, estudiante.getNombre());
+        escribirFecha(estudiante.getFechaNacimiento(), jTextField14, jTextField15, jTextField16);
+        carreras.setSelectedItem(estudiante.getCarrera());
+        escribir(jTextField19, estudiante.getSexo());
+        escribir(jTextField20, estudiante.getTelefono());
+        escribir(jTextField21, estudiante.getDireccion());
+    }
+
+    private Prestatario leerPrestatario() {
+        LocalDate nacimiento = nacimiento(jTextField26, jTextField27, jTextField28);
+        return new Prestatario(positivo(jTextField23, "Código"), requerido(jTextField24, "Nombre"),
+                positivo(jTextField25, "CI"), nacimiento.getDayOfMonth(), nacimiento.getMonthValue(),
+                nacimiento.getYear(), sexo(jTextField29), positivo(jTextField30, "Teléfono"));
+    }
+
+    private void mostrarPrestatario() {
+        Prestatario prestatario = biblioteca.buscarPrestatario(positivo(jTextField31, "Código de búsqueda"));
+        escribir(jTextField23, prestatario.getcod());
+        escribir(jTextField24, prestatario.getNom());
+        escribir(jTextField25, prestatario.getci());
+        escribirFecha(prestatario.getFechaNacimiento(), jTextField26, jTextField27, jTextField28);
+        escribir(jTextField29, prestatario.getsexo());
+        escribir(jTextField30, prestatario.gettelefono());
+    }
+
+    private void registrarPrestamo() {
+        biblioteca.prestar(seleccion(librosDisponibles, "un libro disponible"),
+                seleccion(estudiantesPrestamo, "un estudiante"), seleccion(prestatariosPrestamo, "un prestatario"),
+                fechaISO(jTextField32), fecha(jTextField34, jTextField35, jTextField36),
+                LocalTime.parse(requerido(jTextField37, "Hora (HH:mm)")), jTextField38.getText());
+    }
+
+    private void actualizarPantallas() {
+        mostrarListado(jTextArea1, biblioteca.textoLibros());
+        mostrarListado(jTextArea2, biblioteca.textoEstudiantes());
+        mostrarListado(jTextArea3, biblioteca.textoPrestatarios());
+        mostrarListado(jTextArea4, biblioteca.textoTransacciones());
+        librosDisponibles.removeAllItems();
+        estudiantesPrestamo.removeAllItems();
+        prestatariosPrestamo.removeAllItems();
+        prestamosPendientes.removeAllItems();
+
+        for (Libro libro : biblioteca.libros()) {
+            if (biblioteca.estaDisponible(libro)) {
+                librosDisponibles.addItem(new Opcion(libro.getCodigo(), libro.getCodigo() + " - " + libro.getTitulo()));
+            }
+        }
+        for (Estudiante estudiante : biblioteca.estudiantes()) {
+            estudiantesPrestamo.addItem(new Opcion(estudiante.getRegistro(),
+                    estudiante.getRegistro() + " - " + estudiante.getNombre()));
+        }
+        for (Prestatario prestatario : biblioteca.prestatarios()) {
+            prestatariosPrestamo.addItem(new Opcion(prestatario.getcod(),
+                    prestatario.getcod() + " - " + prestatario.getNom()));
+        }
+        actualizarReportes();
+        actualizarEstadoArchivo();
+    }
+
+    private void actualizarReportes() {
+        StringBuilder devoluciones = new StringBuilder();
+        StringBuilder libros = new StringBuilder();
+        StringBuilder estudiantes = new StringBuilder();
+        StringBuilder encargados = new StringBuilder();
+        for (Transaccion t : biblioteca.transacciones()) {
+            Libro libro = biblioteca.buscarLibro(t.getCodLibro());
+            Estudiante estudiante = biblioteca.buscarEstudiante(t.getRegEst());
+            Prestatario encargado = biblioteca.buscarPrestatario(t.getCodPrestatario());
+            String estado = t.estaDevuelto() ? "Devuelto el " + t.getFechaDevolucion() : "Pendiente";
+            String referencia = "#" + t.getId() + " | ";
+            if (t.estaDevuelto()) {
+                devoluciones.append(referencia).append(libro.getTitulo()).append(" | ")
+                        .append(estudiante.getNombre()).append(" | ").append(estado).append('\n');
+            } else {
+                prestamosPendientes.addItem(new Opcion(t.getId(),
+                        referencia + libro.getTitulo() + " | " + estudiante.getNombre() + " | Vence " + t.getVencimiento()));
+            }
+            libros.append(referencia).append(libro.getCodigo()).append(" - ").append(libro.getTitulo())
+                    .append(" | ").append(estado).append('\n');
+            estudiantes.append(referencia).append(estudiante.getRegistro()).append(" - ").append(estudiante.getNombre())
+                    .append(" | ").append(libro.getTitulo()).append(" | ").append(estado).append('\n');
+            encargados.append(referencia).append(encargado.getcod()).append(" - ").append(encargado.getNom())
+                    .append(" | ").append(libro.getTitulo()).append(" | ").append(estado).append('\n');
+        }
+        registrarDevolucion.setEnabled(prestamosPendientes.getItemCount() > 0);
+        mostrarListado(jTextArea5, devoluciones.toString());
+        mostrarListado(jTextArea6, libros.toString());
+        mostrarListado(jTextArea7, estudiantes.toString());
+        mostrarListado(jTextArea8, encargados.toString());
+    }
+
+    private void nuevoArchivo() {
+        if (confirmarSalida()) {
+            cambiarArchivo(new Biblioteca(), null);
+        }
+    }
+
+    private void abrirArchivo() {
+        JFileChooser selector = selectorArchivo("Abrir biblioteca");
+        if (selector.showOpenDialog(this) != JFileChooser.APPROVE_OPTION || !confirmarSalida()) {
+            return;
+        }
+        Path ruta = selector.getSelectedFile().toPath();
+        try {
+            cambiarArchivo(ArchivoBiblioteca.abrir(ruta), ruta);
+        } catch (IOException ex) {
+            mostrarError("No se pudo abrir la biblioteca. " + detalleArchivo(ex));
+        }
+    }
+
+    private boolean guardarArchivo() {
+        Path destino = archivoActual;
+        if (destino == null) {
+            JFileChooser selector = selectorArchivo("Guardar biblioteca");
+            if (selector.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+                return false;
+            }
+            destino = selector.getSelectedFile().toPath();
+            if (!destino.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".biblio")) {
+                destino = destino.resolveSibling(destino.getFileName() + ".biblio");
+            }
+            if (Files.exists(destino) && JOptionPane.showConfirmDialog(this, "¿Reemplazar el archivo existente?",
+                    "Guardar biblioteca", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+                return false;
+            }
+        }
+        try {
+            ArchivoBiblioteca.guardar(destino, biblioteca);
+            archivoActual = destino;
+            cambiosPendientes = false;
+            actualizarEstadoArchivo();
+            return true;
+        } catch (IOException ex) {
+            mostrarError("No se pudo guardar la biblioteca. " + detalleArchivo(ex));
+            return false;
+        }
+    }
+
+    private JFileChooser selectorArchivo(String titulo) {
+        JFileChooser selector = new JFileChooser();
+        selector.setDialogTitle(titulo);
+        selector.setFileFilter(new FileNameExtensionFilter("Biblioteca (*.biblio)", "biblio"));
+        if (archivoActual != null) {
+            selector.setCurrentDirectory(archivoActual.toAbsolutePath().getParent().toFile());
+        }
+        return selector;
+    }
+
+    private boolean confirmarSalida() {
+        if (!cambiosPendientes) {
+            return true;
+        }
+        Object[] opciones = {"Guardar", "Descartar", "Cancelar"};
+        int eleccion = JOptionPane.showOptionDialog(this, "Hay cambios sin guardar. ¿Qué deseas hacer?",
+                "Biblioteca", JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, opciones, opciones[0]);
+        return eleccion == 1 || (eleccion == 0 && guardarArchivo());
+    }
+
+    private void cambiarArchivo(Biblioteca datos, Path ruta) {
+        biblioteca = datos;
+        archivoActual = ruta;
+        cambiosPendientes = false;
+        for (JTextField campo : new JTextField[]{jTextField1, jTextField2, jTextField3, jTextField4,
+                jTextField5, jTextField6, jTextField7, jTextField8, jTextField9, jTextField10, txtEditorial,
+                jTextField11, jTextField12, jTextField13, jTextField14, jTextField15, jTextField16, jTextField19,
+                jTextField20, jTextField21, jTextField22, jTextField23, jTextField24, jTextField25, jTextField26,
+                jTextField27, jTextField28, jTextField29, jTextField30, jTextField31, jTextField34, jTextField35,
+                jTextField36, jTextField38}) {
+            campo.setText("");
+        }
+        carreras.setSelectedIndex(-1);
+        jTextField32.setText(LocalDate.now().toString());
+        jTextField37.setText(LocalTime.now().withSecond(0).withNano(0).toString());
+        fechaDevolucion.setText(LocalDate.now().toString());
+        actualizarPantallas();
+    }
+
+    private void actualizarEstadoArchivo() {
+        String nombre = archivoActual == null ? "Sin archivo" : archivoActual.getFileName().toString();
+        String estado = cambiosPendientes ? nombre + " (cambios sin guardar)" : nombre;
+        estadoArchivo.setText(estado);
+        setTitle("Sistema de biblioteca - " + estado);
+    }
+
+    private void cambiar(Runnable accion) {
+        ejecutar(() -> {
+            accion.run();
+            cambiosPendientes = true;
+            actualizarPantallas();
+        });
+    }
+
+    private void ejecutar(Runnable accion) {
+        try {
+            accion.run();
+        } catch (DateTimeException ex) {
+            mostrarError("Ingresa una fecha válida y, si corresponde, una hora en formato HH:mm.");
+        } catch (IllegalArgumentException ex) {
+            mostrarError(ex.getMessage());
+        }
+    }
+
+    private void eliminar(JTextField campo, String entidad, java.util.function.IntConsumer operacion) {
+        ejecutar(() -> {
+            int clave = positivo(campo, "Clave de búsqueda");
+            if (JOptionPane.showConfirmDialog(this, "¿Eliminar el " + entidad + " " + clave + "?",
+                    "Eliminar registro", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                cambiar(() -> operacion.accept(clave));
+            }
+        });
+    }
+
+    private void mostrarError(String mensaje) {
+        JOptionPane.showMessageDialog(this, mensaje, "Biblioteca", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private static String detalleArchivo(IOException ex) {
+        return ex.getMessage() == null ? "Revisa que sea un archivo de biblioteca válido." : ex.getMessage();
+    }
+
+    private static void comprobarClave(JTextField busqueda, int clave, String etiqueta) {
+        if (positivo(busqueda, "Clave de búsqueda") != clave) {
+            throw new IllegalArgumentException("El " + etiqueta + " debe coincidir con la clave de búsqueda.");
+        }
+    }
+
+    private static int seleccion(JComboBox<Opcion> opciones, String nombre) {
+        if (opciones.getSelectedItem() instanceof Opcion opcion) {
+            return opcion.clave();
+        }
+        throw new IllegalArgumentException("Selecciona " + nombre + ".");
+    }
+
+    private static String requerido(JTextField campo, String nombre) {
+        String valor = campo.getText().strip();
+        if (valor.isEmpty()) {
+            throw new IllegalArgumentException("Completa el campo " + nombre + ".");
+        }
+        return valor;
+    }
+
+    private static int entero(JTextField campo, String nombre) {
+        try {
+            return Integer.parseInt(requerido(campo, nombre));
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Ingresa un número entero válido en " + nombre + ".");
+        }
+    }
+
+    private static int positivo(JTextField campo, String nombre) {
+        int valor = entero(campo, nombre);
+        if (valor < 1) {
+            throw new IllegalArgumentException(nombre + " debe ser mayor que cero.");
+        }
+        return valor;
+    }
+
+    private static char sexo(JTextField campo) {
+        String valor = requerido(campo, "Sexo");
+        if (valor.length() != 1 || !Character.isLetter(valor.charAt(0))) {
+            throw new IllegalArgumentException("Ingresa una sola letra en Sexo.");
+        }
+        return Character.toUpperCase(valor.charAt(0));
+    }
+
+    private static LocalDate fecha(JTextField dia, JTextField mes, JTextField año) {
+        return LocalDate.of(positivo(año, "Año"), positivo(mes, "Mes"), positivo(dia, "Día"));
+    }
+
+    private static LocalDate fechaISO(JTextField campo) {
+        return LocalDate.parse(requerido(campo, "Fecha (AAAA-MM-DD)"));
+    }
+
+    private static LocalDate nacimiento(JTextField dia, JTextField mes, JTextField año) {
+        LocalDate nacimiento = fecha(dia, mes, año);
+        if (nacimiento.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("La fecha de nacimiento no puede ser futura.");
+        }
+        return nacimiento;
+    }
+
+    private static void escribirFecha(LocalDate fecha, JTextField dia, JTextField mes, JTextField año) {
+        escribir(dia, fecha.getDayOfMonth());
+        escribir(mes, fecha.getMonthValue());
+        escribir(año, fecha.getYear());
+    }
+
+    private static void escribir(JTextField campo, Object valor) {
+        campo.setText(String.valueOf(valor));
+    }
+
+    private static void mostrarListado(JTextArea area, String texto) {
+        area.setText(texto.isEmpty() ? "Sin registros." : texto);
+        area.setCaretPosition(0);
+    }
 
     /**
      * @param args the command line arguments
@@ -1213,6 +1801,7 @@ public class form_biblio extends javax.swing.JFrame {
     private javax.swing.JTextField jTextField7;
     private javax.swing.JTextField jTextField8;
     private javax.swing.JTextField jTextField9;
+    private javax.swing.JLabel lblEditorial;
     private javax.swing.JPanel panelArchivo;
     private javax.swing.JPanel panelControl;
     private javax.swing.JPanel panelDevoluciones;
@@ -1221,5 +1810,6 @@ public class form_biblio extends javax.swing.JFrame {
     private javax.swing.JPanel panelPrestamos;
     private javax.swing.JPanel panelPrestatario;
     private javax.swing.JPanel panelReportes;
+    private javax.swing.JTextField txtEditorial;
     // End of variables declaration//GEN-END:variables
 }

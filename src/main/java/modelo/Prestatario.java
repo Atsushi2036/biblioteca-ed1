@@ -4,11 +4,12 @@
  */
 package modelo;
 import java.io.Serializable;
+import java.time.LocalDate;
 /**
  *
  * @author DELL
  */
-public class Prestatario implements Comparable,Serializable {
+public class Prestatario implements Comparable<Prestatario>, Serializable {
     int codigo;
     String Nombre;
     int ci;
@@ -20,13 +21,7 @@ public class Prestatario implements Comparable,Serializable {
         this.codigo = cod;
         this.Nombre = Nombre;
         this.ci = ci;
-        int mask = dia;
-        mask = mask << 4;
-        mask = mask | mes;
-        mask = mask << 7;
-        int naño = año - 1920;
-        mask = mask | naño;
-        this.fecha = mask;
+        setFechaNacimiento(LocalDate.of(año, mes, dia));
         this.sexo = sex;
         this.telefono = tele;
     }
@@ -54,39 +49,28 @@ public class Prestatario implements Comparable,Serializable {
         this.telefono=tele;
     }
     
-   public void SetDia(int dia){
-        if (dia>= 1 && dia <=31) {
-        int borrar = (int) Math.pow(2, 5);
-        borrar = borrar << 11;
-        borrar = ~borrar;
-        this.fecha = this.fecha & borrar;
-        int mask = dia;
-        mask = mask << 11;
-        this.fecha = this.fecha | mask;                
-        }
+    public void SetDia(int dia){
+        setFechaNacimiento(LocalDate.of(getAño() + 1920, getMes(), dia));
     }
     
     public void SetMes(int mes){
-        if (mes>= 1 && mes <=31) {
-        int borrar = (int) Math.pow(2, 4);
-        borrar = borrar << 7;
-        borrar = ~borrar;
-        this.fecha = this.fecha & borrar;
-        int mask = mes;
-        mask = mask << 7;
-        this.fecha = this.fecha | mask;                
-        }
+        setFechaNacimiento(LocalDate.of(getAño() + 1920, mes, getDia()));
     }
     
     public void SetAño(int año){
-        if (año>= 1920 && año <=2026) {
-        int borrar = (int) Math.pow(2, 7);
-        borrar = ~borrar;
-        this.fecha = this.fecha & borrar;
-        año = año - 1920;
-        int mask = año;
-        this.fecha = this.fecha | mask;                
+        setFechaNacimiento(LocalDate.of(año, getMes(), getDia()));
+    }
+
+    private void setFechaNacimiento(LocalDate nacimiento) {
+        int año = nacimiento.getYear() - 1920;
+        if (año < 0 || año > 127) {
+            throw new IllegalArgumentException("El año de nacimiento debe estar entre 1920 y 2047.");
         }
+        fecha = (nacimiento.getDayOfMonth() << 11) | (nacimiento.getMonthValue() << 7) | año;
+    }
+
+    public LocalDate getFechaNacimiento() {
+        return LocalDate.of(getAño() + 1920, getMes(), getDia());
     }
     
     //Getters
@@ -129,9 +113,8 @@ public class Prestatario implements Comparable,Serializable {
     }
     
     @Override
-    public int compareTo(Object o){
-        Prestatario P = (Prestatario) o;
-        return ((getcod()<P.getcod())?-1:(getcod()>P.getcod())?1:0);
+    public int compareTo(Prestatario otro){
+        return Integer.compare(codigo, otro.codigo);
     }
     
     @Override
