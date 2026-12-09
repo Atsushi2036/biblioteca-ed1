@@ -133,4 +133,11 @@ public class Prestatario implements Comparable,Serializable {
         Prestatario P = (Prestatario) o;
         return ((getcod()<P.getcod())?-1:(getcod()>P.getcod())?1:0);
     }
+    
+    @Override
+public String toString(){
+    return codigo + ", " + Nombre + ", " + ci
+         + ", " + getDia() + "/" + getMes() + "/" + (getAño() + 1920)
+         + ", " + sexo + ", " + telefono;
+}
 }

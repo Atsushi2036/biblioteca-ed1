@@ -37,10 +37,10 @@ public class Transaccion implements Comparable,Serializable{
             mask1 = mask1 << 1;
             if (año == 26){
                 mask = mask | 0;
-                mask1 = mask| 0;
+                mask1 = mask1 | 0;
             } else {
                 mask = mask | 1;
-                mask = mask| 1;
+                mask1 = mask1| 1;
             }
             this.fechaprestamo = mask;
             this.fechadevolucion = mask1;
@@ -84,7 +84,7 @@ public class Transaccion implements Comparable,Serializable{
         borrar = ~borrar;
         this.fechaprestamo = this.fechaprestamo & borrar;
         int mask = mes;
-        mask = mask << 4;
+        mask = mask << 1;
         this.fechaprestamo = this.fechaprestamo | mask;
     }
     //setters Fecha Devolucion
@@ -104,7 +104,7 @@ public class Transaccion implements Comparable,Serializable{
         borrar = ~borrar;
         this.fechaprestamo = this.fechaprestamo & borrar;
         int mask = mes;
-        mask = mask << 4;
+        mask = mask << 1;
         this.fechaprestamo = this.fechaprestamo | mask;
     }
     public void setObs(String obs){
@@ -200,4 +200,15 @@ public class Transaccion implements Comparable,Serializable{
         Transaccion T = (Transaccion) o;
         return ((getId()<T.getId())?-1:(getId()>T.getId())?1:0);
     }
+    
+ @Override
+public String toString(){
+    int anio = 2026 + getAño();
+    return id + ", " + codlibro + ", " + registroest
+         + ", " + codpresta
+         + ", " + getDiaP() + "/" + getMesP() + "/" + anio
+         + ", " + getDiaD() + "/" + getMesD() + "/" + anio
+         + ", " + String.format("%02d:%02d", getHora(), getMing())
+         + ", " + observacion;
+}
 }

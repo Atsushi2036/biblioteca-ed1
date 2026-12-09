@@ -124,12 +124,23 @@ else{ Ant.SetEnlace(Aux.GetEnlace());
 Cant--;
 } } }
 @Override
-public String toString() {
+/*public String toString() {
 String S=" ";
 NodoGP<Tipovar> Aux=L;
 while (Aux!=null)
 { S=S+Aux.toString()+'\n';
 Aux=Aux.GetEnlace(); }
 return S;
-} 
+} */
+
+
+public String toString() {
+    String S = "";
+    NodoGP<Tipovar> Aux = L;
+    while (Aux != null) {
+        S = S + Aux.GetDato().toString() + '\n';
+        Aux = Aux.GetEnlace();
+    }
+    return S;
+}
 }

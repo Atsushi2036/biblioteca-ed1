@@ -137,4 +137,16 @@ public class Libro implements Comparable,Serializable {
         Libro A=(Libro) o;
         return ((getCodigo()<A.getCodigo())?-1:(getCodigo()>A.getCodigo())?1:0);
     }
+    
+ @Override
+public String toString(){
+    return codigo + ", " + titulo + ", " + autor
+         + ", " + getEdiciones()
+         + ", " + getPaginas()
+         + ", " + getTomos()
+         + ", " + año
+         + ", " + estado
+         + ", " + editorial;
+
+}
 }
