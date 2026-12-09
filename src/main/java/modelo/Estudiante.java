@@ -224,39 +224,39 @@ public class Estudiante implements Comparable,Serializable{
     }
     
     public void setDia(int dia){
-        if (dia>= 1 && dia <=31) {
-        int borrar = (int) Math.pow(2, 5);
-        borrar = borrar << 11;
-        borrar = ~borrar;
-        this.fecha = this.fecha & borrar;
-        int mask = dia;
-        mask = mask << 11;
-        this.fecha = this.fecha | mask;                
-        }
+    if (dia>= 1 && dia <=31) {
+    int borrar = (int) Math.pow(2, 5)-1;
+    borrar = borrar << 11;
+    borrar = ~borrar;
+    this.fecha = this.fecha & borrar;
+    int mask = dia;
+    mask = mask << 11;
+    this.fecha = this.fecha | mask;                
     }
-    
-    public void setMes(int mes){
-        if (mes>= 1 && mes <=31) {
-        int borrar = (int) Math.pow(2, 4);
-        borrar = borrar << 7;
-        borrar = ~borrar;
-        this.fecha = this.fecha & borrar;
-        int mask = mes;
-        mask = mask << 7;
-        this.fecha = this.fecha | mask;                
-        }
+}
+
+public void setMes(int mes){
+    if (mes>= 1 && mes <=12) {
+    int borrar = (int) Math.pow(2, 4)-1;
+    borrar = borrar << 7;
+    borrar = ~borrar;
+    this.fecha = this.fecha & borrar;
+    int mask = mes;
+    mask = mask << 7;
+    this.fecha = this.fecha | mask;                
     }
-    
-    public void setAño(int año){
-        if (año>= 1920 && año <=2026) {
-        int borrar = (int) Math.pow(2, 7);
-        borrar = ~borrar;
-        this.fecha = this.fecha & borrar;
-        año = año - 1920;
-        int mask = año;
-        this.fecha = this.fecha | mask;                
-        }
+}
+
+public void setAño(int año){
+    if (año>= 1920 && año <=2026) {
+    int borrar = (int) Math.pow(2, 7)-1;
+    borrar = ~borrar;
+    this.fecha = this.fecha & borrar;
+    año = año - 1920;
+    int mask = año;
+    this.fecha = this.fecha | mask;                
     }
+}
     
     public void setCarrera (String carrera){
         int numeroCarrera = -1;
@@ -579,4 +579,13 @@ public class Estudiante implements Comparable,Serializable{
         Estudiante E = (Estudiante) o;
         return ((getRegistro()<E.getRegistro())?-1:(getRegistro()>E.getRegistro())?1:0);
     }
+    
+    
+@Override
+public String toString(){
+    return registro + ", " + ci + ", " + nombre
+         + ", " + getDia() + "/" + getMes() + "/" + (getAño() + 1920)
+         + ", " + getFacultad()
+         + ", " + sexo + ", " + telefono + ", " + direccion;
+}
 }
